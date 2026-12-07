@@ -16,15 +16,24 @@ declare(strict_types=1);
  *
  * @return bool true при совпадении с форматом 'ГГГГ-ММ-ДД', иначе false
  */
-function is_date_valid(string $date) : bool {
+function is_date_valid(string $date): bool
+{
     $format_to_check = 'Y-m-d';
     $dateTimeObj = date_create_from_format($format_to_check, $date);
 
     $errors = [];
-    return $dateTimeObj !== false && ($errors = date_get_last_errors()) === false || array_sum($errors) === 0;;
+    return $dateTimeObj !== false && ($errors = date_get_last_errors()) === false || array_sum($errors) === 0;
+    ;
 }
 
-function get_time_remiaining(string $expiry_date): array
+/**
+ * Вычисляет оставшееся до указанной даты время в часах и минутах
+ *
+ * @param string $expiry_date Дата окончания срока в строковом формате
+ *
+ * @return array<string, int> Ассоциативный массив с оставшимся количеством часов и минут
+ */
+function get_time_remaining(string $expiry_date): array
 {
     $sec_diff = max(0, strtotime($expiry_date) - time());
 

@@ -2,6 +2,13 @@
 
 declare(strict_types=1);
 
+/**
+ * Возвращает список всех ставок по указанному ID лота, отсортированный от новых к старым
+ *
+ * @param int $id Идентификатор лота
+ *
+ * @return array<int, array<string, mixed>> Массив ставок с именами пользователей
+ */
 function get_bids_by_lot_id(int $id): array
 {
     $sql = "SELECT bids.user_id, name, amount, bids.created_at
@@ -15,6 +22,13 @@ function get_bids_by_lot_id(int $id): array
     return $bids;
 }
 
+/**
+ * Возвращает сумму максимальной ставки для указанного лота (или 0, если ставок нет)
+ *
+ * @param int $id Идентификатор лота
+ *
+ * @return int Сумма максимальной ставки
+ */
 function get_max_bid_by_lot_id(int $id): int
 {
     $sql = "SELECT amount
@@ -29,6 +43,13 @@ function get_max_bid_by_lot_id(int $id): int
     return $max_bid;
 }
 
+/**
+ * Добавляет новую ставку в базу данных и возвращает её ID
+ *
+ * @param array{amount: int, user_id: int, lot_id: int} $bid_data Данные новой ставки
+ *
+ * @return int Идентификатор добавленной ставки
+ */
 function add_bid(array $bid_data): int
 {
     $sql = "INSERT INTO bids (amount, user_id, lot_id)
@@ -43,6 +64,13 @@ function add_bid(array $bid_data): int
     return $new_bid_id;
 }
 
+/**
+ * Возвращает историю всех ставок конкретного пользователя вместе с информацией о лотах и контактах продавцов
+ *
+ * @param int $user_id Идентификатор пользователя
+ *
+ * @return array<int, array<string, mixed>> Массив ставок пользователя
+ */
 function get_bids_by_user_id(int $user_id): array
 {
     $sql = "SELECT
@@ -67,6 +95,13 @@ function get_bids_by_user_id(int $user_id): array
     return $bids;
 }
 
+/**
+ * Находит максимальную (победную) ставку для лота и возвращает данные победителя
+ *
+ * @param int $lot_id Идентификатор лота
+ *
+ * @return array<string, mixed> Ассоциативный массив с данными победителя или пустой массив, если ставок нет
+ */
 function get_winning_bid_by_lot_id(int $lot_id): array
 {
     $sql = "SELECT bids.user_id, users.name AS user_name, users.email AS user_email

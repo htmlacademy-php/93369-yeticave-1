@@ -26,6 +26,15 @@ function include_template(string $name, array $data = []): string
     return $result;
 }
 
+/**
+ * Оборачивает контент страницы в основной макет (layout) и выводит результат на экран
+ *
+ * @param string $content Сформированный HTML-контент внутренней страницы
+ * @param string $title Заголовок страницы (тег title)
+ * @param array<string, mixed> $options Дополнительные параметры макета (styles, scripts, nav_list, container)
+ *
+ * @return void
+ */
 function render_page(string $content, string $title, array $options = []): void
 {
     $nav_list = $options["nav_list"] ?? include_template("templates/nav_list.php", [
@@ -49,6 +58,13 @@ function render_page(string $content, string $title, array $options = []): void
     print($layout);
 }
 
+/**
+ * Устанавливает HTTP-код ошибки, рендерит соответствующую страницу ошибки и завершает выполнение скрипта
+ *
+ * @param int $err Код HTTP-ошибки (например, 403 или 404)
+ *
+ * @return void
+ */
 function render_error_page(int $err): void
 {
     http_response_code($err);
@@ -61,6 +77,15 @@ function render_error_page(int $err): void
     exit;
 }
 
+/**
+ * Формирует массив номеров страниц и разделителей ('...') для отображения в пагинации
+ *
+ * @param int $current_page Номер текущей активной страницы
+ * @param int $pages_count Общее количество страниц
+ * @param int $max_items Максимальное количество отображаемых элементов пагинации
+ *
+ * @return array<int, int|string> Список номеров страниц и разделителей
+ */
 function get_pagination_items(int $current_page, int $pages_count, int $max_items = 7): array
 {
     if ($pages_count <= 1) {
@@ -88,6 +113,16 @@ function get_pagination_items(int $current_page, int $pages_count, int $max_item
     return [1, '...', ...range($left, $right), '...', $pages_count];
 }
 
+/**
+ * Рассчитывает смещение (offset) для SQL-запроса и генерирует готовый HTML-блок пагинации
+ *
+ * @param int $total_items Общее количество записей
+ * @param int $page_items Количество записей на одной странице
+ * @param string $base_url Базовый URL для формирования ссылок пагинации
+ * @param array<string, mixed> $query_params Дополнительные GET-параметры для сохранения в ссылках
+ *
+ * @return array{0: int, 1: string} Кортеж из числового смещения ($offset) и HTML-кода пагинации ($html)
+ */
 function get_pagination(int $total_items, int $page_items, string $base_url, array $query_params = []): array
 {
     $pages_count = (int)ceil($total_items / $page_items);

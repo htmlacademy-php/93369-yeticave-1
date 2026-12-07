@@ -9,7 +9,7 @@ use Symfony\Component\Mime\Email;
 $expired_lots = get_expired_lots_without_winner();
 
 if (!empty($expired_lots)) {
-    $dsn = 'smtp://localhost:1025';
+    $dsn = 'smtp://7620208d8ef7ff:9cf4d36801af28@sandbox.smtp.mailtrap.io:2525';
     $mailer = new Mailer(Transport::fromDsn($dsn));
 
     $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';

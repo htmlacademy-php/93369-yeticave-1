@@ -2,7 +2,7 @@
 
 /** @var string $expiry_date */
 /** @var string $timer_class */
-$remaining_time = get_time_remiaining($expiry_date);
+$remaining_time = get_time_remaining($expiry_date);
 $extra_class = $timer_class ?? "lot-item__timer";
 
 ?>

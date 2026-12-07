@@ -29,9 +29,9 @@ function db_get_prepare_stmt(mysqli $link, string $sql, array $data = []): mysql
 
             if (is_int($value)) {
                 $type = 'i';
-            } else if (is_string($value)) {
+            } elseif (is_string($value)) {
                 $type = 's';
-            } else if (is_double($value)) {
+            } elseif (is_double($value)) {
                 $type = 'd';
             }
 
@@ -55,6 +55,14 @@ function db_get_prepare_stmt(mysqli $link, string $sql, array $data = []): mysql
     return $stmt;
 }
 
+/**
+ * Выполняет SELECT-запрос к базе данных и возвращает результат в виде двумерного ассоциативного массива
+ *
+ * @param string $sql SQL-запрос с плейсхолдерами
+ * @param array $data Данные для подстановки в запрос
+ *
+ * @return array<int, array<string, mixed>> Массив найденных записей
+ */
 function db_get_query_result(string $sql, array $data = []): array
 {
     $stmt = db_get_prepare_stmt(db_get_link(), $sql, $data);
@@ -67,8 +75,14 @@ function db_get_query_result(string $sql, array $data = []): array
     return $result ? mysqli_fetch_all($result, MYSQLI_ASSOC) : [];
 }
 
-
-
+/**
+ * Выполняет INSERT-запрос к базе данных и возвращает ID добавленной записи
+ *
+ * @param string $sql SQL-запрос с плейсхолдерами
+ * @param array $data Данные для вставки
+ *
+ * @return int Идентификатор новой записи
+ */
 function db_inc_query_result(string $sql, array $data = []): int
 {
     $link = db_get_link();
@@ -80,6 +94,14 @@ function db_inc_query_result(string $sql, array $data = []): int
     return $new_lot_id;
 }
 
+/**
+ * Выполняет UPDATE- или DELETE-запрос к базе данных
+ *
+ * @param string $sql SQL-запрос с плейсхолдерами
+ * @param array $data Данные для подстановки в запрос
+ *
+ * @return bool true при успешном выполнении запроса, иначе false
+ */
 function db_upd_query_result(string $sql, array $data = []): bool
 {
     $stmt = db_get_prepare_stmt(db_get_link(), $sql, $data);
@@ -89,7 +111,11 @@ function db_upd_query_result(string $sql, array $data = []): bool
     return $result;
 }
 
-
+/**
+ * Устанавливает и кэширует единое соединение с базой данных MySQL
+ *
+ * @return mysqli Объект активного соединения с базой данных
+ */
 function db_get_link(): mysqli
 {
     static $link = null;

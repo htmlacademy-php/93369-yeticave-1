@@ -2,21 +2,43 @@
 
 declare(strict_types=1);
 
+/**
+ * Экранирует специальные HTML-символы в строке для безопасного вывода в шаблон
+ *
+ * @param string $value Исходная строка
+ *
+ * @return string Безопасная строка с преобразованными HTML-сущностями
+ */
 function esc(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES, "UTF-8");
 }
 
+/**
+ * Проверяет, авторизован ли текущий пользователь
+ *
+ * @return bool true, если пользователь вошел в систему, иначе false
+ */
 function is_auth(): bool
 {
     return isset($_SESSION['user']);
 }
 
+/**
+ * Возвращает данные текущего авторизованного пользователя из сессии
+ *
+ * @return array<string, mixed>|null Ассоциативный массив с данными пользователя или null, если он не авторизован
+ */
 function get_auth_user(): ?array
 {
     return $_SESSION['user'] ?? null;
 }
 
+/**
+ * Ограничивает доступ к странице только для авторизованных пользователей (иначе выводит ошибку 403)
+ *
+ * @return void
+ */
 function require_auth(): void
 {
     if (!is_auth()) {
@@ -24,6 +46,11 @@ function require_auth(): void
     }
 }
 
+/**
+ * Ограничивает доступ к странице только для неавторизованных гостей (иначе выводит ошибку 403)
+ *
+ * @return void
+ */
 function require_guest(): void
 {
     if (is_auth()) {
