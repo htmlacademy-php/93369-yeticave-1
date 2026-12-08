@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-$search = trim($_GET["search"]);
+$search = trim($_GET["search"] ?? "");
 if ($search === "") {
     $referer = $_SERVER["HTTP_REFERER"] ?? "/";
     header("Location: " . $referer);

@@ -13,7 +13,7 @@ if (!$current_category) {
 }
 
 $total_items = count_lots_by_category($category_id);
-[$offset, $pagination] = get_pagination($total_items, COUNT_LOTS_ON_PAGE, "/all-lots", ["category" => $category_id]);
+[$offset, $pagination] = get_pagination($total_items, COUNT_LOTS_ON_PAGE, "/all_lots", ["category" => $category_id]);
 
 $lots = $total_items > 0 ? get_lots_by_category($category_id, COUNT_LOTS_ON_PAGE, $offset) : [];
 
