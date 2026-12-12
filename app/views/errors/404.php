@@ -2,7 +2,7 @@
 
 /** @var string $nav_list */
 
-echo $nav_list
+echo $nav_list;
 
 ?>
 <section class="lot-item container">

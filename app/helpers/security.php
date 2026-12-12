@@ -5,13 +5,13 @@ declare(strict_types=1);
 /**
  * Экранирует специальные HTML-символы в строке для безопасного вывода в шаблон
  *
- * @param string $value Исходная строка
+ * @param string|int|float|null $value Исходное значение
  *
  * @return string Безопасная строка с преобразованными HTML-сущностями
  */
-function esc(string $value): string
+function esc(string|int|float|null $value): string
 {
-    return htmlspecialchars($value, ENT_QUOTES, "UTF-8");
+    return htmlspecialchars((string)$value, ENT_QUOTES, "UTF-8");
 }
 
 /**
@@ -21,7 +21,7 @@ function esc(string $value): string
  */
 function is_auth(): bool
 {
-    return isset($_SESSION['user']);
+    return isset($_SESSION["user"]);
 }
 
 /**
@@ -31,7 +31,7 @@ function is_auth(): bool
  */
 function get_auth_user(): ?array
 {
-    return $_SESSION['user'] ?? null;
+    return $_SESSION["user"] ?? null;
 }
 
 /**

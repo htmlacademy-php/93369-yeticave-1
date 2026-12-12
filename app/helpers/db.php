@@ -5,37 +5,37 @@ declare(strict_types=1);
 /**
  * Создает подготовленное выражение на основе готового SQL запроса и переданных данных
  *
- * @param $link mysqli Ресурс соединения
- * @param $sql string SQL запрос с плейсхолдерами вместо значений
+ * @param mysqli $link Ресурс соединения
+ * @param string $sql SQL запрос с плейсхолдерами вместо значений
  * @param array $data Данные для вставки на место плейсхолдеров
  *
  * @return mysqli_stmt Подготовленное выражение
  */
-function db_get_prepare_stmt(mysqli $link, string $sql, array $data = []): mysqli_stmt|false
+function db_get_prepare_stmt(mysqli $link, string $sql, array $data = []): mysqli_stmt
 {
     $stmt = mysqli_prepare($link, $sql);
 
     if ($stmt === false) {
-        $errorMsg = 'Не удалось инициализировать подготовленное выражение: ' . mysqli_error($link);
-        die($errorMsg);
+        $error_msg = "Не удалось инициализировать подготовленное выражение: " . mysqli_error($link);
+        die($error_msg);
     }
 
-    if ($data) {
-        $types = '';
+    if (!empty($data)) {
+        $types = "";
         $stmt_data = [];
 
         foreach ($data as $value) {
-            $type = 's';
+            $type = "s";
 
             if (is_int($value)) {
-                $type = 'i';
+                $type = "i";
             } elseif (is_string($value)) {
-                $type = 's';
-            } elseif (is_double($value)) {
-                $type = 'd';
+                $type = "s";
+            } elseif (is_float($value)) {
+                $type = "d";
             }
 
-            if ($type) {
+            if ($type !== "") {
                 $types .= $type;
                 $stmt_data[] = $value;
             }
@@ -43,12 +43,12 @@ function db_get_prepare_stmt(mysqli $link, string $sql, array $data = []): mysql
 
         $values = array_merge([$stmt, $types], $stmt_data);
 
-        $func = 'mysqli_stmt_bind_param';
+        $func = "mysqli_stmt_bind_param";
         $func(...$values);
 
         if (mysqli_errno($link) > 0) {
-            $errorMsg = 'Не удалось связать подготовленное выражение с параметрами: ' . mysqli_error($link);
-            die($errorMsg);
+            $error_msg = "Не удалось связать подготовленное выражение с параметрами: " . mysqli_error($link);
+            die($error_msg);
         }
     }
 
@@ -72,7 +72,7 @@ function db_get_query_result(string $sql, array $data = []): array
     $result = mysqli_stmt_get_result($stmt);
     mysqli_stmt_close($stmt);
 
-    return $result ? mysqli_fetch_all($result, MYSQLI_ASSOC) : [];
+    return $result !== false ? mysqli_fetch_all($result, MYSQLI_ASSOC) : [];
 }
 
 /**
@@ -83,15 +83,15 @@ function db_get_query_result(string $sql, array $data = []): array
  *
  * @return int Идентификатор новой записи
  */
-function db_inc_query_result(string $sql, array $data = []): int
+function db_insert_query_result(string $sql, array $data = []): int
 {
     $link = db_get_link();
     $stmt = db_get_prepare_stmt($link, $sql, $data);
     mysqli_stmt_execute($stmt);
-    $new_lot_id = (int)mysqli_insert_id($link);
+    $new_id = (int)mysqli_insert_id($link);
 
     mysqli_stmt_close($stmt);
-    return $new_lot_id;
+    return $new_id;
 }
 
 /**
@@ -123,7 +123,7 @@ function db_get_link(): mysqli
     if ($link === null) {
         $link = mysqli_connect(...DB_CONFIG);
 
-        if (!$link) {
+        if ($link === false) {
             die("Error db connection: " . mysqli_connect_error());
         }
 

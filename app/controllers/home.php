@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require_once APP_PATH . '/services/getwinner.php';
+require_once APP_PATH . "/services/getwinner.php";
 
 $categories = get_categories();
 $lots = get_fresh_lots();

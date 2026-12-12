@@ -9,7 +9,7 @@ $lot = [];
 
 $categories = get_categories();
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
+if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
     $lot = $_POST;
 
     $lot_title = trim($lot["title"] ?? "");
@@ -22,7 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errors["category"] = FORM_ITEM_INVALID_CLASS;
     }
 
-    if (!trim($lot["description"] ?? "")) {
+    if (trim($lot["description"] ?? "") === "") {
         $errors["description"] = FORM_ITEM_INVALID_CLASS;
     }
 
@@ -57,8 +57,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     if (empty($errors)) {
-        $ext = ($file_type === "image/png" ? ".png" : ".jpeg");
-        $file_name = uniqid("lot_" . $lot["category"] . "_", true) . $ext;
+        $extension = ($file_type === "image/png" ? ".png" : ".jpeg");
+        $file_name = uniqid("lot_" . $category_id . "_", true) . $extension;
 
         $file_path = "uploads/" . $file_name;
 
@@ -76,7 +76,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             "bid_step" => $bid_step,
             "expiry_date" => $expiry_date,
             "category_id" => $category_id,
-            "seller_id" => (int)$_SESSION["user"]["id"],
+            "seller_id" => (int)($_SESSION["user"]["id"] ?? 0),
         ]);
 
         header("Location: /lot?id=" . $new_lot_id);

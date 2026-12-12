@@ -14,7 +14,9 @@ echo $nav_list;
             <?php foreach ($bids as $bid): ?>
                 <?php
                 $is_win = (int)($bid["buyer_id"] ?? 0) === $user_id;
-                $is_expired = strtotime($bid["expiry_date"]) <= time();
+                $expiry_date = (string)($bid["expiry_date"] ?? "");
+                $expiry_timestamp = strtotime($expiry_date);
+                $is_expired = $expiry_timestamp !== false && $expiry_timestamp <= time();
 
                 $item_class = "";
                 if ($is_win) {
@@ -22,23 +24,26 @@ echo $nav_list;
                 } elseif ($is_expired) {
                     $item_class = "rates__item--end";
                 }
+
+                $lot_id = (int)($bid["lot_id"] ?? 0);
+                $title = (string)($bid["title"] ?? "");
                 ?>
                 <tr class="rates__item <?= $item_class ?>">
                     <td class="rates__info">
                         <div class="rates__img">
-                            <img src="<?= esc($bid["image_url"]) ?>" width="54" height="40" alt="<?= esc($bid["title"]) ?>">
+                            <img src="<?= esc($bid["image_url"] ?? "") ?>" width="54" height="40" alt="<?= esc($title) ?>">
                         </div>
                         <?php if ($is_win): ?>
                             <div>
-                                <h3 class="rates__title"><a href="/lot?id=<?= (int)$bid["lot_id"] ?>"><?= esc($bid["title"]) ?></a></h3>
-                                <p><?= esc($bid["seller_contacts"]) ?></p>
+                                <h3 class="rates__title"><a href="/lot?id=<?= $lot_id ?>"><?= esc($title) ?></a></h3>
+                                <p><?= esc($bid["seller_contacts"] ?? "") ?></p>
                             </div>
                         <?php else: ?>
-                            <h3 class="rates__title"><a href="/lot?id=<?= (int)$bid["lot_id"] ?>"><?= esc($bid["title"]) ?></a></h3>
+                            <h3 class="rates__title"><a href="/lot?id=<?= $lot_id ?>"><?= esc($title) ?></a></h3>
                         <?php endif; ?>
                     </td>
                     <td class="rates__category">
-                        <?= esc($bid["category_name"]) ?>
+                        <?= esc($bid["category_name"] ?? "") ?>
                     </td>
                     <td class="rates__timer">
                         <?php if ($is_win): ?>
@@ -47,16 +52,16 @@ echo $nav_list;
                             <div class="timer timer--end">Торги окончены</div>
                         <?php else: ?>
                             <?= include_template("templates/remaining_time.php", [
-                                "expiry_date" => $bid["expiry_date"],
+                                "expiry_date" => $expiry_date,
                                 "timer_class" => "",
                             ]) ?>
                         <?php endif; ?>
                     </td>
                     <td class="rates__price">
-                        <?= format_price((int)$bid["amount"]) ?>
+                        <?= format_price((int)($bid["amount"] ?? 0)) ?>
                     </td>
                     <td class="rates__time">
-                        <?= esc(format_bid_time($bid["created_at"])) ?>
+                        <?= esc(format_bid_time((string)($bid["created_at"] ?? ""))) ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

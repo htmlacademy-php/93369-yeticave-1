@@ -11,12 +11,12 @@
 
 <head>
     <meta charset="UTF-8">
-    <title><?= esc($title ?? 'YetiCave') ?></title>
+    <title><?= esc($title ?? "YetiCave") ?></title>
     <link href="/css/normalize.min.css" rel="stylesheet">
     <link href="/css/style.css" rel="stylesheet">
     <?php if (!empty($styles)): ?>
         <?php foreach ($styles as $style): ?>
-            <link href="<?= $style ?>" rel="stylesheet">
+            <link href="<?= esc($style) ?>" rel="stylesheet">
         <?php endforeach; ?>
     <?php endif; ?>
 </head>
@@ -37,11 +37,9 @@
                 <a class="main-header__add-lot button" href="/add">Добавить лот</a>
 
                 <nav class="user-menu">
-
-                    <!-- здесь должен быть PHP код для показа меню и данных пользователя -->
                     <?php if (is_auth()): ?>
                         <div class="user-menu__logged">
-                            <p><?= esc(get_auth_user()["name"]) ?></p>
+                            <p><?= esc(get_auth_user()["name"] ?? "") ?></p>
                             <a class="user-menu__bets" href="/my_bids">Мои ставки</a>
                             <a class="user-menu__logout" href="/logout">Выход</a>
                         </div>
@@ -59,7 +57,7 @@
             </div>
         </header>
 
-        <main class="<?= $container ?? "" ?>"><?= $content ?></main>
+        <main class="<?= esc($container ?? "") ?>"><?= $content ?></main>
     </div>
 
     <footer class="main-footer">
@@ -119,7 +117,7 @@
     </footer>
     <?php if (!empty($scripts)): ?>
         <?php foreach ($scripts as $script): ?>
-            <script src="<?= $script ?>"></script>
+            <script src="<?= esc($script) ?>"></script>
         <?php endforeach; ?>
     <?php endif; ?>
 </body>

@@ -13,5 +13,10 @@ function get_categories(): array
 
     $categories = db_get_query_result($sql);
 
+    foreach ($categories as &$category) {
+        $category["id"] = (int)$category["id"];
+    }
+    unset($category);
+
     return $categories;
 }

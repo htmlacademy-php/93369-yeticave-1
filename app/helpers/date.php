@@ -18,12 +18,12 @@ declare(strict_types=1);
  */
 function is_date_valid(string $date): bool
 {
-    $format_to_check = 'Y-m-d';
-    $dateTimeObj = date_create_from_format($format_to_check, $date);
+    $format_to_check = "Y-m-d";
+    $date_time_obj = date_create_from_format($format_to_check, $date);
+    $errors = date_get_last_errors();
 
-    $errors = [];
-    return $dateTimeObj !== false && ($errors = date_get_last_errors()) === false || array_sum($errors) === 0;
-    ;
+    return $date_time_obj !== false
+        && ($errors === false || ($errors["warning_count"] === 0 && $errors["error_count"] === 0));
 }
 
 /**
@@ -35,10 +35,11 @@ function is_date_valid(string $date): bool
  */
 function get_time_remaining(string $expiry_date): array
 {
-    $sec_diff = max(0, strtotime($expiry_date) - time());
+    $expiry_timestamp = strtotime($expiry_date);
+    $sec_diff = $expiry_timestamp !== false ? max(0, $expiry_timestamp - time()) : 0;
 
     return [
-        HOURS   => intdiv($sec_diff, HOUR_IN_SECS),
-        MINS => intdiv($sec_diff, MIN_IN_SECS) % HOUR_IN_MINS
+        HOURS => intdiv($sec_diff, HOUR_IN_SECS),
+        MINS => intdiv($sec_diff, MIN_IN_SECS) % HOUR_IN_MINS,
     ];
 }

@@ -55,7 +55,7 @@ function add_bid(array $bid_data): int
     $sql = "INSERT INTO bids (amount, user_id, lot_id)
             VALUES (?, ?, ?)";
 
-    $new_bid_id = db_inc_query_result($sql, [
+    $new_bid_id = db_insert_query_result($sql, [
         $bid_data["amount"],
         $bid_data["user_id"],
         $bid_data["lot_id"],

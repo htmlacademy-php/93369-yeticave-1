@@ -57,10 +57,9 @@ echo $nav_list;
                     <table class="history__list">
                         <?php foreach ($bids as $bid): ?>
                             <tr class="history__item">
-                                <td class="history__name"><?= esc($bid["name"]) ?></td>
-                                <td class="history__price"><?= format_price((int)$bid["amount"]) ?></td>
-                                <td class="history__time"><?= esc(format_bid_time($bid["created_at"])) ?></td>
-
+                                <td class="history__name"><?= esc($bid["name"] ?? "") ?></td>
+                                <td class="history__price"><?= format_price((int)($bid["amount"] ?? 0)) ?></td>
+                                <td class="history__time"><?= esc(format_bid_time((string)($bid["created_at"] ?? ""))) ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </table>

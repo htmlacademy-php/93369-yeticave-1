@@ -15,7 +15,7 @@ function get_fresh_lots(): array
             WHERE expiry_date > ?
             ORDER BY lots.id DESC";
 
-    $lots_list = db_get_query_result($sql, [date('Y-m-d H:i:s')]);
+    $lots_list = db_get_query_result($sql, [date("Y-m-d H:i:s")]);
 
     return $lots_list;
 }
@@ -29,7 +29,8 @@ function get_fresh_lots(): array
  */
 function get_lot_by_id(int $id): array
 {
-    $sql = "SELECT lots.id, title, image_url, start_price, bid_step, seller_id, description, expiry_date, name AS category_name
+    $sql = "SELECT lots.id, title, image_url, start_price, bid_step, seller_id, 
+    description, expiry_date, name AS category_name
             FROM lots
             JOIN categories ON lots.category_id = categories.id
             WHERE lots.id = ?";
@@ -61,15 +62,15 @@ function add_lot(array $lot_data): int
     $sql = "INSERT INTO lots (title, description, image_url, start_price, bid_step, expiry_date, category_id, seller_id)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
-    $new_lot_id = db_inc_query_result($sql, [
-        $lot_data["title"],
-        $lot_data["description"],
-        $lot_data["image_url"],
-        $lot_data["start_price"],
-        $lot_data["bid_step"],
-        $lot_data["expiry_date"],
-        $lot_data["category_id"],
-        $lot_data["seller_id"],
+    $new_lot_id = db_insert_query_result($sql, [
+        $lot_data["title"] ?? "",
+        $lot_data["description"] ?? "",
+        $lot_data["image_url"] ?? "",
+        $lot_data["start_price"] ?? 0,
+        $lot_data["bid_step"] ?? 0,
+        $lot_data["expiry_date"] ?? "",
+        $lot_data["category_id"] ?? 0,
+        $lot_data["seller_id"] ?? 0,
     ]);
 
     return $new_lot_id;
@@ -129,10 +130,9 @@ function count_lots_by_category(int $category_id): int
             FROM lots
             WHERE expiry_date > ? AND category_id = ?";
 
-    $result = db_get_query_result($sql, [date('Y-m-d H:i:s'), $category_id]);
-    $row = $result[0] ?: [];
+    $result = db_get_query_result($sql, [date("Y-m-d H:i:s"), $category_id]);
 
-    return (int)($row['cnt'] ?? 0);
+    return (int)($result[0]["cnt"] ?? 0);
 }
 
 /**
@@ -153,7 +153,7 @@ function get_lots_by_category(int $category_id, int $limit, int $offset): array
             ORDER BY lots.created_at DESC, lots.id DESC
             LIMIT ? OFFSET ?";
 
-    $lots_list = db_get_query_result($sql, [date('Y-m-d H:i:s'), $category_id, $limit, $offset]);
+    $lots_list = db_get_query_result($sql, [date("Y-m-d H:i:s"), $category_id, $limit, $offset]);
 
     return $lots_list;
 }
@@ -169,7 +169,7 @@ function get_expired_lots_without_winner(): array
             FROM lots
             WHERE buyer_id IS NULL AND expiry_date <= ?";
 
-    $expired_lots = db_get_query_result($sql, [date('Y-m-d H:i:s')]);
+    $expired_lots = db_get_query_result($sql, [date("Y-m-d H:i:s")]);
 
     return $expired_lots;
 }

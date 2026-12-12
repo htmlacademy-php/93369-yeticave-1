@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 if (!is_auth()) {
     header("Location: /login");
-    exit;
+    exit();
 }
 
-$user_id = (int)$_SESSION["user"]["id"];
+$user_id = (int)($_SESSION["user"]["id"] ?? 0);
 $bids = get_bids_by_user_id($user_id);
 $categories = get_categories();
 
