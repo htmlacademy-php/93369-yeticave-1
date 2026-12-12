@@ -7,27 +7,27 @@ require_guest();
 $errors = [];
 $user = [];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
     $user = $_POST;
 
-    $email = trim($user["email"] ?? "");
-    if ($email === "" || mb_strlen($email) > 128 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $email = trim((string)($user["email"] ?? ""));
+    if ($email === "" || mb_strlen($email) > 128 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
         $errors["email"] = "Введите корректный e-mail";
     } elseif (is_user_email_exists($email)) {
         $errors["email"] = "Пользователь с таким e-mail уже зарегистрирован";
     }
 
-    $password = trim($user["password"] ?? "");
+    $password = trim((string)($user["password"] ?? ""));
     if ($password === "" || mb_strlen($password) > 255) {
         $errors["password"] = FORM_ITEM_INVALID_CLASS;
     }
 
-    $name = trim($user["name"] ?? "");
+    $name = trim((string)($user["name"] ?? ""));
     if ($name === "" || mb_strlen($name) > 128) {
         $errors["name"] = FORM_ITEM_INVALID_CLASS;
     }
 
-    $contacts = trim($user["contacts"] ?? "");
+    $contacts = trim((string)($user["contacts"] ?? ""));
     if ($contacts === "") {
         $errors["contacts"] = FORM_ITEM_INVALID_CLASS;
     }
@@ -56,5 +56,4 @@ $title = "Регистрация нового аккаунта";
 
 $content = include_template("pages/sign_up.php", compact("categories", "nav_list", "user", "errors"));
 
-$layout = include_template("layouts/layout.php", compact("title", "content", "categories", "nav_list"));
-print($layout);
+render_page($content, $title, compact("nav_list"));

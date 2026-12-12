@@ -29,18 +29,18 @@ echo $nav_list;
             <p class="lot-item__description"><?= esc($description) ?></p>
         </div>
         <div class="lot-item__right">
-            <?php if ($can_bid): ?>
-                <div class="lot-item__state">
-                    <?= $remaining_time ?>
-                    <div class="lot-item__cost-state">
-                        <div class="lot-item__rate">
-                            <span class="lot-item__amount">Текущая цена</span>
-                            <span class="lot-item__cost"><?= format_price($current_bid, false) ?></span>
-                        </div>
-                        <div class="lot-item__min-cost">
-                            Мин. ставка <span><?= format_price($min_bid) ?></span>
-                        </div>
+            <div class="lot-item__state">
+                <?= $remaining_time ?>
+                <div class="lot-item__cost-state">
+                    <div class="lot-item__rate">
+                        <span class="lot-item__amount">Текущая цена</span>
+                        <span class="lot-item__cost"><?= format_price($current_bid, false) ?></span>
                     </div>
+                    <div class="lot-item__min-cost">
+                        Мин. ставка <span><?= format_price($min_bid) ?></span>
+                    </div>
+                </div>
+                <?php if ($can_bid): ?>
                     <form class="lot-item__form" action="/lot?id=<?= (int)$lot_id ?>" method="post" autocomplete="off">
                         <p class="lot-item__form-item form__item <?= $error !== "" ? FORM_ITEM_INVALID_CLASS : "" ?>">
                             <label for="cost">Ваша ставка</label>
@@ -49,18 +49,17 @@ echo $nav_list;
                         </p>
                         <button type="submit" class="button">Сделать ставку</button>
                     </form>
-                </div>
-            <?php endif; ?>
+                <?php endif; ?>
+            </div>
             <?php if (!empty($bids)): ?>
                 <div class="history">
                     <h3>История ставок (<span><?= count($bids) ?></span>)</h3>
                     <table class="history__list">
                         <?php foreach ($bids as $bid): ?>
                             <tr class="history__item">
-                                <td class="history__name"><?= esc($bid["name"]) ?></td>
-                                <td class="history__price"><?= format_price((int)$bid["amount"]) ?></td>
-                                <td class="history__time"><?= esc(format_bid_time($bid["created_at"])) ?></td>
-
+                                <td class="history__name"><?= esc($bid["name"] ?? "") ?></td>
+                                <td class="history__price"><?= format_price((int)($bid["amount"] ?? 0)) ?></td>
+                                <td class="history__time"><?= esc(format_bid_time((string)($bid["created_at"] ?? ""))) ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </table>
