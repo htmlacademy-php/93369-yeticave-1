@@ -15,17 +15,16 @@ use Symfony\Component\Mime\Email;
  *
  * @return void
  */
-function send_email(string $to, string $subject, string $html_body, string $from = "keks@phpdemo.ru"): void
+function send_email(string $to, string $subject, string $html_body): void
 {
     static $mailer = null;
 
     if ($mailer === null) {
-        $dsn = "smtp://7620208d8ef7ff:9cf4d36801af28@sandbox.smtp.mailtrap.io:2525";
-        $mailer = new Mailer(Transport::fromDsn($dsn));
+        $mailer = new Mailer(Transport::fromDsn(MAIL_CONFIG["dsn"]));
     }
 
     $message = (new Email())
-        ->from($from)
+        ->from(MAIL_CONFIG["from"])
         ->to($to)
         ->subject($subject)
         ->html($html_body);
