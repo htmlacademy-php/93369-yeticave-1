@@ -53,3 +53,18 @@ function get_user_by_email(string $email): array
 
     return $user[0] ?? [];
 }
+
+/**
+ * Проверяет, существует ли в базе данных пользователь с указанным ID
+ *
+ * @param int $id Идентификатор пользователя для проверки
+ *
+ * @return bool true, если пользователь с таким ID существует, иначе false
+ */
+function is_user_by_id(int $id): bool
+{
+    $sql = "SELECT id FROM users WHERE id = ? LIMIT 1";
+    $rows = db_get_query_result($sql, [$id]);
+
+    return count($rows) > 0;
+}

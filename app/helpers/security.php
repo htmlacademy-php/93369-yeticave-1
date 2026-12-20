@@ -16,12 +16,24 @@ function esc(string|int|float|null $value): string
 
 /**
  * Проверяет, авторизован ли текущий пользователь
+ * и существует ли он в базе данных
  *
- * @return bool true, если пользователь вошел в систему, иначе false
+ * @return bool true, если пользователь вошел в систему и найден в БД, иначе false
  */
 function is_auth(): bool
 {
-    return isset($_SESSION["user"]);
+    $user = $_SESSION["user"] ?? null;
+
+    if (!is_array($user) || !isset($user["id"])) {
+        return false;
+    }
+
+    if (!is_user_by_id((int)$user["id"])) {
+        unset($_SESSION["user"]);
+        return false;
+    }
+
+    return true;
 }
 
 /**
