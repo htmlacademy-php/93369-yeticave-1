@@ -18,7 +18,7 @@ if (array_key_exists($uri, ROUTES)) {
     $controller_path = APP_PATH . "/controllers/" . ROUTES[$uri];
     if (file_exists($controller_path)) {
         require_once $controller_path;
-        exit;
+        exit();
     }
 }
 

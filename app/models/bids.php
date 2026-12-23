@@ -2,6 +2,13 @@
 
 declare(strict_types=1);
 
+/**
+ * Возвращает список всех ставок по указанному ID лота, отсортированный от новых к старым
+ *
+ * @param int $id Идентификатор лота
+ *
+ * @return array<int, array<string, mixed>> Массив ставок с именами пользователей
+ */
 function get_bids_by_lot_id(int $id): array
 {
     $sql = "SELECT bids.user_id, name, amount, bids.created_at
@@ -10,14 +17,18 @@ function get_bids_by_lot_id(int $id): array
             WHERE lot_id = ?
             ORDER BY bids.created_at DESC";
 
-    $stmt = db_get_prepare_stmt(db_get_link(), $sql, [$id]);
-    $bids = db_get_query_result($stmt);
-
-    mysqli_stmt_close($stmt);
+    $bids = db_get_query_result($sql, [$id]);
 
     return $bids;
 }
 
+/**
+ * Возвращает сумму максимальной ставки для указанного лота (или 0, если ставок нет)
+ *
+ * @param int $id Идентификатор лота
+ *
+ * @return int Сумма максимальной ставки
+ */
 function get_max_bid_by_lot_id(int $id): int
 {
     $sql = "SELECT amount
@@ -26,36 +37,40 @@ function get_max_bid_by_lot_id(int $id): int
             ORDER BY amount DESC, created_at ASC
             LIMIT 1";
 
-    $stmt = db_get_prepare_stmt(db_get_link(), $sql, [$id]);
-    $result = db_get_query_result($stmt);
-    $max_bid = (int)($result['amount'] ?? 0);
-
-    mysqli_stmt_close($stmt);
+    $result = db_get_query_result($sql, [$id]);
+    $max_bid = (int)($result[0]['amount'] ?? 0);
 
     return $max_bid;
 }
 
+/**
+ * Добавляет новую ставку в базу данных и возвращает её ID
+ *
+ * @param array{amount: int, user_id: int, lot_id: int} $bid_data Данные новой ставки
+ *
+ * @return int Идентификатор добавленной ставки
+ */
 function add_bid(array $bid_data): int
 {
-    $link = db_get_link();
-
     $sql = "INSERT INTO bids (amount, user_id, lot_id)
             VALUES (?, ?, ?)";
 
-    $stmt = db_get_prepare_stmt($link, $sql, [
+    $new_bid_id = db_insert_query_result($sql, [
         $bid_data["amount"],
         $bid_data["user_id"],
         $bid_data["lot_id"],
     ]);
 
-    mysqli_stmt_execute($stmt);
-    $new_bid_id = (int)mysqli_insert_id($link);
-
-    mysqli_stmt_close($stmt);
-
     return $new_bid_id;
 }
 
+/**
+ * Возвращает историю всех ставок конкретного пользователя вместе с информацией о лотах и контактах продавцов
+ *
+ * @param int $user_id Идентификатор пользователя
+ *
+ * @return array<int, array<string, mixed>> Массив ставок пользователя
+ */
 function get_bids_by_user_id(int $user_id): array
 {
     $sql = "SELECT
@@ -75,10 +90,29 @@ function get_bids_by_user_id(int $user_id): array
             WHERE bids.user_id = ?
             ORDER BY bids.created_at DESC";
 
-    $stmt = db_get_prepare_stmt(db_get_link(), $sql, [$user_id]);
-    $bids = db_get_query_result($stmt);
-
-    mysqli_stmt_close($stmt);
+    $bids = db_get_query_result($sql, [$user_id]);
 
     return $bids;
+}
+
+/**
+ * Находит максимальную (победную) ставку для лота и возвращает данные победителя
+ *
+ * @param int $lot_id Идентификатор лота
+ *
+ * @return array<string, mixed> Ассоциативный массив с данными победителя или пустой массив, если ставок нет
+ */
+function get_winning_bid_by_lot_id(int $lot_id): array
+{
+    $sql = "SELECT bids.user_id, users.name AS user_name, users.email AS user_email
+            FROM bids
+            JOIN users ON bids.user_id = users.id
+            WHERE bids.lot_id = ?
+            ORDER BY bids.amount DESC
+            LIMIT 1";
+
+    $result = db_get_query_result($sql, [$lot_id]);
+    $winner = $result[0] ?? [];
+
+    return $winner;
 }

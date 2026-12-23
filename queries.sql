@@ -1,7 +1,7 @@
 -- список категорий
 INSERT IGNORE INTO categories (name, code) VALUES
 ('Доски и лыжи', 'boards'),
-('Крепления', 'bindings'),
+('Крепления', 'attachment'),
 ('Ботинки', 'boots'),
 ('Одежда', 'clothing'),
 ('Инструменты', 'tools'),
