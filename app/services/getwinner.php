@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once APP_PATH . '/services/mail.php';
+
 $expired_lots = get_expired_lots_without_winner();
 
 if (!empty($expired_lots)) {
