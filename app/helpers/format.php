@@ -27,7 +27,7 @@ function get_view_time(array $remaining_time): string
  */
 function format_price(int $price, bool $is_show_sigla = true): string
 {
-    return sprintf("%s%s", number_format(ceil($price), 0, "", " "), $is_show_sigla ? " &#8381;" : "");
+    return sprintf("%s%s", number_format(ceil($price), 0, "", " "), $is_show_sigla ? " ₽;" : "");
 }
 
 /**
